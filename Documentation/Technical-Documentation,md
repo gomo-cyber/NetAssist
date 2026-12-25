@@ -1,0 +1,191 @@
+# NetAssist V2 – Technical Documentation
+
+## 1. Introduction
+
+NetAssist V2 is a Python-based network troubleshooting application that introduces automated network diagnostics.
+
+The application uses Python's `subprocess` module to execute built-in Windows networking commands and retrieve diagnostic information.
+
+The purpose of Version 2 is to move beyond the decision-tree troubleshooting approach introduced in Version 1 and begin investigating network connectivity through actual diagnostic measurements.
+
+## 2. Development Environment
+
+| Component | Description |
+|---|---|
+| Programming language | Python |
+| Code editor | Visual Studio Code |
+| Operating system | Windows 11 |
+| Command execution | Python subprocess module |
+| Network configuration utility | ipconfig |
+| Connectivity testing utility | ping |
+| External test destination | 8.8.8.8 |
+
+## 3. Application Structure
+
+NetAssist V2 consists of several functions responsible for different tasks.
+
+| Function | Responsibility |
+|---|---|
+| `no_internet_troubleshoot()` | Investigates possible causes of no internet connectivity through user responses. |
+| `website_troubleshoot()` | Helps investigate website loading problems. |
+| `slow_internet_troubleshoot()` | Helps narrow down possible causes of slow connectivity. |
+| `show_network_configuration()` | Executes ipconfig and displays network configuration information. |
+| `test_internet_connectivity()` | Executes a ping test and analyses the returned statistics. |
+
+The main menu uses a `while` loop and conditional statements to direct the user to the selected function.
+
+## 4. Network Configuration – ipconfig
+
+The `show_network_configuration()` function uses Python's `subprocess.run()` to execute the Windows `ipconfig` command.
+
+The command retrieves the computer's network configuration.
+
+The implementation uses:
+
+- `capture_output=True` to capture the command's output.
+- `text=True` to receive the output as readable text.
+- `result.stdout` to access the standard output.
+- `result.stderr` to access error output.
+- `result.returncode` to check the command's execution status.
+
+If the command executes successfully, the application displays the retrieved network configuration.
+
+## 5. Internet Connectivity Testing – ping
+
+The `test_internet_connectivity()` function executes the following command:
+
+`ping -n 4 8.8.8.8`
+
+This sends four ICMP Echo Requests to Google's public DNS server.
+
+The application captures the command output and searches for the packet statistics and round-trip time information.
+
+### 5.1 Packet Statistics
+
+The application extracts:
+
+- Packets sent.
+- Packets received.
+- Packets lost.
+
+The information is extracted from the Windows ping output using string-processing methods.
+
+These include:
+
+- `splitlines()`
+- `split()`
+- `strip()`
+- `int()`
+
+### 5.2 Packet Loss Calculation
+
+Packet loss is calculated using:
+
+**Packet Loss (%) = (Packets Lost / Packets Sent) × 100**
+
+For example, if four packets are sent and two are lost:
+
+Packet loss = (2 / 4) × 100 = 50%
+
+The application interprets packet loss using basic predefined thresholds.
+
+### 5.3 Round-Trip Time (RTT)
+
+Round-trip time measures how long a packet takes to travel to the destination and for a response to return.
+
+The application extracts:
+
+- Minimum RTT.
+- Maximum RTT.
+- Average RTT.
+
+The average RTT is used for basic latency interpretation.
+
+Current interpretation thresholds:
+
+| Average RTT | Application interpretation |
+|---|---|
+| 50 ms or less | Low latency |
+| Above 50 ms and up to 100 ms | Moderate latency |
+| Above 100 ms | High latency |
+
+These thresholds are introductory heuristics and should not be treated as universal network performance standards.
+
+## 6. Overall Connectivity Assessment
+
+The application combines packet loss and average RTT to produce an overall assessment.
+
+The current diagnostic conditions are:
+
+- No packet loss and average RTT of 50 ms or less: connection appears healthy.
+- Packet loss above 5% or average RTT above 100 ms: network performance problems detected.
+- Other available measurement combinations: connection is functional but could be improved.
+
+The assessment is only produced when both packet loss and average RTT measurements are available.
+
+If diagnostic measurements are unavailable, the application reports that the overall assessment could not be completed.
+
+## 7. Error Handling and Missing Measurements
+
+The application uses `None` to initialise diagnostic variables before measurements are obtained.
+
+For example:
+
+`packet_loss = None`
+
+`average_rtt = None`
+
+This allows the application to distinguish between an unavailable measurement and an actual numerical result.
+
+The application also checks whether packet statistics and RTT information can be found in the command output before attempting to extract their values.
+
+## 8. Testing and Results
+
+NetAssist V2 was tested on a Windows 11 computer.
+
+Testing covered the following functionality:
+
+| Test | Expected behaviour | Result |
+|---|---|---|
+| Display network configuration | Retrieve and display ipconfig output | Passed |
+| Normal connectivity | Display packet statistics and RTT | Passed |
+| Disconnected connectivity | Handle missing diagnostic information without crashing | Passed |
+| Connectivity classification | Distinguish complete, partial and unconfirmed connectivity | Passed |
+| Overall assessment | Interpret available diagnostic measurements | Passed |
+| Menu navigation | Execute the selected menu option | Passed |
+| Exit | Terminate the application | Passed |
+
+Testing was performed using the computer's available network connection. Results can vary depending on network conditions.
+
+## 9. Known Limitations
+
+NetAssist V2 is a beginner-level network diagnostic prototype.
+
+Its current limitations include:
+
+- Connectivity testing uses only one external destination: 8.8.8.8.
+- A successful ping does not guarantee that all internet services are working.
+- Packet loss and RTT results can vary due to network conditions.
+- The application does not measure download or upload speeds.
+- DNS resolution testing has not yet been implemented.
+- The diagnostic thresholds are basic heuristics.
+- Output parsing depends on the expected Windows ping output format.
+- The application does not identify the exact cause of every network problem.
+
+## 10. Future Improvements
+
+Potential improvements for future versions include:
+
+1. Testing connectivity to the local default gateway.
+2. Implementing DNS resolution diagnostics.
+3. Comparing connectivity to multiple destinations.
+4. Improving error handling and diagnostic interpretation.
+5. Expanding automated troubleshooting capabilities.
+
+## 11. Conclusion
+
+NetAssist V2 represents an improvement over the original decision-tree application.
+
+By integrating Python's subprocess module with Windows networking utilities, the application can retrieve network configuration information and perform basic external connectivity diagnostics.
+
+The project provides practical experience with Python functions, conditional logic, loops, string processing, command execution, and fundamental networking concepts.
